@@ -1,0 +1,15 @@
+{
+  "session_id": "",
+  "job_name": "",
+  "job_path": "",
+  "workflow": "",
+  "status": "running",
+  "started_at": "",
+  "updated_at": "",
+  "user_inputs": {},
+  "output_base_path": "",
+  "steps": {},
+  "step_order": [],
+  "current_step_index": 0,
+  "max_review_attempts": 2
+}

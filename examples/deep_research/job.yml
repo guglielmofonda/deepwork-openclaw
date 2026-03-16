@@ -1,0 +1,161 @@
+name: deep_research
+version: "1.0.0"
+summary: "Evidence-based health claims investigation with scientific rigor"
+
+common_job_info_provided_to_all_steps_at_runtime: |
+  A rigorous research workflow that investigates health claims by:
+  
+  1. Identifying all claims and concerns circulating about a topic
+  2. Tracing each claim back to its original source (study, news article, social post)
+  3. Evaluating the quality of evidence (RCT, observational, anecdotal, none)
+  4. Synthesizing findings into an actionable verdict
+  
+  The goal is to separate evidence-backed concerns from snake oil / unfounded fears.
+  Output should be clear on what's proven, what's plausible but unproven, and what's debunked.
+
+inputs:
+  topic:
+    type: string
+    description: "The subject to research (e.g., 'baby carrots health risks')"
+    required: true
+  context:
+    type: string
+    description: "Additional context or specific concerns to investigate"
+    required: false
+
+workflows:
+  - name: run
+    summary: "Full evidence-based research workflow"
+    steps:
+      - collect_claims
+      - trace_sources
+      - evaluate_evidence
+      - synthesize_verdict
+
+steps:
+  - id: collect_claims
+    name: "Collect All Claims and Concerns"
+    description: |
+      Cast a wide net to identify ALL claims being made about the topic:
+      - Search health/wellness blogs, forums, social media
+      - Check news articles and mainstream media coverage
+      - Look at scientific literature abstracts
+      - Note both positive and negative claims
+      
+      Capture the claim, where it appears, and how widespread it seems.
+    instructions_file: steps/collect_claims.md
+    inputs:
+      - param: topic
+      - param: context
+    outputs:
+      claims_inventory:
+        type: file
+        description: "Comprehensive list of all claims found with sources"
+        required: true
+    dependencies: []
+    reviews:
+      - run_each: claims_inventory
+        quality_criteria:
+          "Comprehensive Coverage": "Have we captured claims from multiple source types (social, news, scientific)?"
+          "Both Sides": "Are both positive and negative claims represented?"
+          "Source Attribution": "Does each claim have at least one source URL?"
+
+  - id: trace_sources
+    name: "Trace Claims to Original Sources"
+    description: |
+      For each significant claim, trace it back to its origin:
+      - If citing a study: find the actual paper (PubMed, DOI)
+      - If citing "experts say": identify who and their credentials
+      - If viral claim: find patient zero (earliest instance)
+      
+      Many health claims are telephone-game distortions of actual research.
+      Find what the original source actually said.
+    instructions_file: steps/trace_sources.md
+    inputs:
+      - file: claims_inventory
+        from_step: collect_claims
+    outputs:
+      source_map:
+        type: file
+        description: "Each claim mapped to its original source with analysis of any distortion"
+        required: true
+    dependencies:
+      - collect_claims
+    reviews:
+      - run_each: source_map
+        quality_criteria:
+          "Primary Sources Found": "For claims citing studies, do we have the actual paper or abstract?"
+          "Distortion Analysis": "Have we noted where popular claims differ from original sources?"
+
+  - id: evaluate_evidence
+    name: "Evaluate Quality of Evidence"
+    description: |
+      For each claim with a traceable source, evaluate evidence quality:
+      
+      **Hierarchy (highest to lowest):**
+      - Meta-analyses / Systematic reviews
+      - Randomized controlled trials (RCTs)
+      - Cohort studies
+      - Case-control studies
+      - Case reports / Expert opinion
+      - Anecdotal / No evidence
+      
+      **Evaluate:**
+      - Sample size and statistical power
+      - Study design and methodology
+      - Conflict of interest / funding source
+      - Replication (has it been confirmed by independent research?)
+      - Applicability (in vitro vs human, dose-response relevance)
+    instructions_file: steps/evaluate_evidence.md
+    inputs:
+      - file: source_map
+        from_step: trace_sources
+    outputs:
+      evidence_assessment:
+        type: file
+        description: "Each claim rated by evidence quality with detailed justification"
+        required: true
+    dependencies:
+      - trace_sources
+    reviews:
+      - run_each: evidence_assessment
+        quality_criteria:
+          "Evidence Hierarchy Applied": "Is each claim rated according to the evidence hierarchy?"
+          "Methodology Critiqued": "For studies, have we noted sample size, design, and limitations?"
+          "Conflicts Noted": "Have we identified any funding sources or conflicts of interest?"
+
+  - id: synthesize_verdict
+    name: "Synthesize Final Verdict"
+    description: |
+      Produce a clear, actionable summary:
+      
+      **Categories:**
+      - ✅ SUPPORTED: Strong evidence confirms this
+      - ⚠️ PLAUSIBLE: Some evidence, but not conclusive
+      - ❓ UNPROVEN: No good evidence either way
+      - ❌ DEBUNKED: Evidence contradicts this claim
+      
+      **For each claim, provide:**
+      - Verdict category
+      - One-sentence summary
+      - Key evidence (or lack thereof)
+      - Practical recommendation
+      
+      End with an overall assessment and actionable advice.
+    instructions_file: steps/synthesize_verdict.md
+    inputs:
+      - file: evidence_assessment
+        from_step: evaluate_evidence
+    outputs:
+      research_report:
+        type: file
+        description: "Final research report with verdicts and recommendations"
+        required: true
+    dependencies:
+      - evaluate_evidence
+    reviews:
+      - run_each: research_report
+        quality_criteria:
+          "Clear Verdicts": "Does each claim have a clear category and one-sentence summary?"
+          "Actionable": "Does the report end with practical advice the reader can act on?"
+          "Intellectually Honest": "Are uncertainties acknowledged? Do we avoid false certainty?"

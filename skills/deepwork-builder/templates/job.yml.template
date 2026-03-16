@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=.deepwork/schemas/job.schema.json
+name: {{job_name}}
+version: "1.0.0"
+summary: "{{summary_under_200_chars}}"
+
+common_job_info_provided_to_all_steps_at_runtime: |
+  {{rich_context_for_all_steps}}
+  
+  This workflow produces:
+  - {{deliverable_1}}
+  - {{deliverable_2}}
+  
+  Audience: {{who_reads_this}}
+  
+  Quality expectations:
+  - {{quality_1}}
+  - {{quality_2}}
+
+workflows:
+  - name: run
+    summary: "{{workflow_summary}}"
+    steps:
+      - {{step_1_id}}
+      - {{step_2_id}}
+      - {{step_3_id}}
+
+steps:
+  - id: {{step_1_id}}
+    name: "{{Step 1 Human Name}}"
+    description: |
+      {{what_this_step_accomplishes}}
+    instructions_file: steps/{{step_1_id}}.md
+    inputs:
+      # User-provided parameter:
+      - name: {{param_name}}
+        description: "{{what_the_param_is_for}}"
+      # OR file from prior step:
+      # - file: {{filename}}
+      #   from_step: {{prior_step_id}}
+    outputs:
+      {{output_filename}}:
+        type: file  # or "files" for multiple
+        description: "{{what_this_output_contains}}"
+        required: true
+    dependencies: []
+    reviews:
+      - run_each: {{output_filename}}
+        quality_criteria:
+          "{{Criterion Name}}": "{{Statement describing expected state}}"
+
+  - id: {{step_2_id}}
+    name: "{{Step 2 Human Name}}"
+    description: |
+      {{what_this_step_accomplishes}}
+    instructions_file: steps/{{step_2_id}}.md
+    inputs:
+      - file: {{output_from_step_1}}
+        from_step: {{step_1_id}}
+    outputs:
+      {{output_filename}}:
+        type: file
+        description: "{{what_this_output_contains}}"
+        required: true
+    dependencies:
+      - {{step_1_id}}
+    reviews:
+      - run_each: {{output_filename}}
+        quality_criteria:
+          "{{Criterion Name}}": "{{Statement describing expected state}}"
+
+  # Continue for additional steps...

@@ -1,0 +1,68 @@
+# {{Step Name}}
+
+## Objective
+
+{{One paragraph explaining what this step accomplishes and why it matters}}
+
+## Task
+
+### Process
+
+{{Numbered steps explaining how to complete this step}}
+
+1. **{{First action}}**
+   - {{Detail}}
+   - {{Detail}}
+
+2. **{{Second action}}**
+   - {{Detail}}
+   - {{Detail}}
+
+3. **{{Third action}}**
+   - {{Detail}}
+
+### Inputs
+
+{{Explain what inputs this step receives and how to use them}}
+
+- **{{input_name}}**: {{how to use this input}}
+
+### Quality Criteria
+
+Before marking this step complete, ensure:
+
+- [ ] {{Criterion 1}}
+- [ ] {{Criterion 2}}
+- [ ] {{Criterion 3}}
+
+## Output Format
+
+### {{output_filename}}
+
+{{Explain the expected structure/format of the output}}
+
+```markdown
+# {{Expected structure}}
+
+## {{Section 1}}
+{{What goes here}}
+
+## {{Section 2}}
+{{What goes here}}
+```
+
+**Location**: `{{output_path}}`
+
+## Example
+
+{{Show a concrete example of good output, or describe what "good" looks like}}
+
+## Common Mistakes to Avoid
+
+- {{Mistake 1}}
+- {{Mistake 2}}
+- {{Mistake 3}}
+
+## Context
+
+{{Any additional context this step needs from the broader workflow}}

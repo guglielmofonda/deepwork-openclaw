@@ -1,0 +1,138 @@
+# Example: Competitive Research Workflow
+# This is a fully worked example of a DeepWork job.yml
+
+name: competitive_research
+version: "1.0.0"
+summary: "Systematic competitive analysis workflow for product positioning"
+
+common_job_info_provided_to_all_steps_at_runtime: |
+  A comprehensive workflow for analyzing competitors in your market segment.
+  
+  This workflow helps product teams understand the competitive landscape by:
+  1. Systematically identifying key competitors
+  2. Researching their offerings in depth
+  3. Creating comparison matrices
+  4. Developing strategic positioning recommendations
+  
+  The workflow produces:
+  - A vetted list of key competitors with descriptions
+  - Detailed research notes on each competitor
+  - A comparison matrix highlighting differentiators
+  - Strategic positioning recommendations
+  
+  Audience: Product team conducting quarterly competitive analysis
+  
+  Quality expectations:
+  - All claims must be verifiable with citations
+  - Analysis should be objective, not promotional
+  - Recommendations should be actionable, not vague
+
+workflows:
+  - name: run
+    summary: "Full competitive analysis from identification to recommendations"
+    steps:
+      - identify_competitors
+      - research_competitors
+      - comparative_analysis
+      - positioning_recommendations
+
+steps:
+  - id: identify_competitors
+    name: "Identify Key Competitors"
+    description: |
+      Identify 5-7 key competitors in the specified market segment.
+      Focus on direct competitors (same product category) and adjacent
+      competitors (different approach to same problem).
+    instructions_file: steps/identify_competitors.md
+    inputs:
+      - name: market_segment
+        description: "The market segment to analyze (e.g., 'enterprise CRM')"
+      - name: product_category
+        description: "Your product category (e.g., 'AI-powered sales tools')"
+    outputs:
+      competitors_list.md:
+        type: file
+        description: "List of 5-7 competitors with brief descriptions"
+        required: true
+    dependencies: []
+    reviews:
+      - run_each: competitors_list.md
+        quality_criteria:
+          "Right Count": "List contains 5-7 competitors, not more or fewer."
+          "Relevant Competitors": "All listed companies are actual competitors in the space."
+          "Balanced Selection": "Mix includes both direct and adjacent competitors."
+          "Sufficient Detail": "Each competitor has a 2-3 sentence description."
+
+  - id: research_competitors
+    name: "Research Each Competitor"
+    description: |
+      Conduct deep research on each identified competitor. Gather information
+      on their product, pricing, positioning, strengths, and weaknesses.
+    instructions_file: steps/research_competitors.md
+    inputs:
+      - file: competitors_list.md
+        from_step: identify_competitors
+    outputs:
+      research/:
+        type: files
+        description: "Individual research files for each competitor"
+        required: true
+    dependencies:
+      - identify_competitors
+    reviews:
+      - run_each: research/
+        quality_criteria:
+          "Comprehensive Coverage": "Research covers product, pricing, positioning, strengths, weaknesses."
+          "Cited Sources": "Key claims have source URLs."
+          "Recent Information": "Data is from the last 12 months where possible."
+          "Objective Tone": "Analysis is factual, not promotional or dismissive."
+
+  - id: comparative_analysis
+    name: "Create Comparison Matrix"
+    description: |
+      Synthesize the individual research into a side-by-side comparison
+      matrix that highlights key differentiators.
+    instructions_file: steps/comparative_analysis.md
+    inputs:
+      - file: research/
+        from_step: research_competitors
+    outputs:
+      comparison_matrix.md:
+        type: file
+        description: "Side-by-side comparison of all competitors"
+        required: true
+    dependencies:
+      - research_competitors
+    reviews:
+      - run_each: comparison_matrix.md
+        additional_review_guidance: "Cross-reference with individual research files in research/ to verify accuracy."
+        quality_criteria:
+          "All Competitors Included": "Matrix includes every competitor from the research phase."
+          "Consistent Dimensions": "Same comparison criteria applied to all competitors."
+          "Data Accuracy": "Numbers and claims match the source research files."
+          "Clear Differentiators": "Key differences between competitors are obvious at a glance."
+
+  - id: positioning_recommendations
+    name: "Write Positioning Recommendations"
+    description: |
+      Based on the competitive analysis, develop strategic positioning
+      recommendations that highlight where our product can differentiate.
+    instructions_file: steps/positioning_recommendations.md
+    inputs:
+      - file: comparison_matrix.md
+        from_step: comparative_analysis
+    outputs:
+      positioning_report.md:
+        type: file
+        description: "Strategic recommendations for product positioning"
+        required: true
+    dependencies:
+      - comparative_analysis
+    reviews:
+      - run_each: positioning_report.md
+        additional_review_guidance: "Read comparison_matrix.md to verify recommendations are grounded in the analysis."
+        quality_criteria:
+          "Grounded in Analysis": "Each recommendation ties back to specific competitive insights."
+          "Actionable": "Recommendations are specific enough to act on, not vague platitudes."
+          "Prioritized": "Recommendations are ranked or categorized by impact/effort."
+          "Realistic": "Recommendations are achievable given typical product team constraints."

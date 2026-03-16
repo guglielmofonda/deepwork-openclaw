@@ -1,0 +1,14 @@
+# DeepWork runtime state
+.deepwork/sessions/
+.deepwork/tmp/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
